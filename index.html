@@ -11,8 +11,6 @@
   --nero:#171717;
   --rosso:#b51f2b;
   --bianco:#fff;
-  --grigio:#666;
-  --bordo:#ddd;
 }
 
 *{box-sizing:border-box}
@@ -42,14 +40,12 @@ button,.file-button{
   padding:9px 13px;
   background:var(--rosso);
   color:white;
-  font: bold 13px Arial,sans-serif;
+  font:bold 13px Arial,sans-serif;
   cursor:pointer;
 }
 
 button.dark{background:#444}
-button.light{background:#777}
 button.danger{background:#8c1821}
-
 .file-button input{display:none}
 
 .menu{
@@ -68,7 +64,7 @@ header{
 }
 
 .logo{
-  font: bold 13px Arial,sans-serif;
+  font:bold 13px Arial,sans-serif;
   letter-spacing:6px;
   color:var(--rosso);
 }
@@ -104,9 +100,7 @@ input,textarea,select{
 
 .header-editor input{max-width:250px}
 
-.category{
-  margin:25px 0;
-}
+.category{margin:25px 0}
 
 .category-heading{
   display:flex;
@@ -207,9 +201,7 @@ input,textarea,select{
   border-radius:4px;
 }
 
-.allergen-option input{
-  width:auto;
-}
+.allergen-option input{width:auto}
 
 .product-buttons,.category-buttons{
   display:flex;
@@ -223,9 +215,7 @@ input,textarea,select{
   font-size:11px;
 }
 
-.category-buttons{
-  margin-top:12px;
-}
+.category-buttons{margin-top:12px}
 
 .add-product{
   text-align:center;
@@ -335,15 +325,11 @@ input,textarea,select{
 
   h1{font-size:30px}
 
-  .category{
-    margin:16px 0;
-  }
+  .category{margin:16px 0}
 
   .category-heading h2{font-size:17px}
 
-  .product{
-    padding:7px 0;
-  }
+  .product{padding:7px 0}
 
   .product-name,.product-price{font-size:14px}
 
@@ -391,7 +377,9 @@ input,textarea,select{
 <header>
   <div class="logo">PIZZERIA</div>
   <h1 id="menuTitle">DA ANTONY</h1>
-  <div class="subtitle" id="menuSubtitle">Tradizione, passione e qualità</div>
+  <div class="subtitle" id="menuSubtitle">
+    Tradizione, passione e qualità
+  </div>
 
   <div class="header-editor editor">
     <input id="titleInput" placeholder="Titolo del menù">
@@ -422,7 +410,7 @@ input,textarea,select{
 </main>
 
 <script>
-const STORAGE_KEY = "antony_menu_originale_v1";
+const STORAGE_KEY = "antony_menu_originale_v2";
 
 const allergenData = [
   ["1","Cereali contenenti glutine","🌾"],
@@ -440,6 +428,8 @@ const allergenData = [
   ["13","Lupini","🌱"],
   ["14","Molluschi","🐚"]
 ];
+
+const pizzaBase = "Basilico fresco, olio EVO";
 
 function product(name="",ingredients="",price="",allergens=[]){
   return {
@@ -459,56 +449,71 @@ function category(name,items=[]){
   };
 }
 
-const pizzaBase = "Basilico fresco, olio EVO";
-
 const originalModel = {
   title:"DA ANTONY",
   subtitle:"Tradizione, passione e qualità",
+
   categories:[
     category("Antipasti",[
       product("","","",[])
     ]),
+
     category("Specialità Fritti Artigianali",[
       product("","","",[])
     ]),
+
     category("Pizze Classiche",[
       product("Margherita","Pomodoro, fiordilatte, "+pizzaBase,"",[1,7]),
       product("Diavola","Pomodoro, fiordilatte, salame piccante, "+pizzaBase,"",[1,7]),
       product("Marinara","Pomodoro, aglio, origano, "+pizzaBase,"",[1]),
       product("Capricciosa","Pomodoro, fiordilatte, prosciutto cotto, funghi, carciofi, "+pizzaBase,"",[1,7]),
       product("Bufalina","Pomodoro, mozzarella di bufala, "+pizzaBase,"",[1,7]),
+
       ...Array.from({length:12},()=>product("",pizzaBase,"",[]))
     ]),
+
     category("Pizze Speciali Antony",[
       product("","Ingredienti da definire, "+pizzaBase,"",[])
     ]),
+
     category("Primi Piatti",[
       product("","","",[])
     ]),
+
     category("Secondi Piatti",[
       product("","","",[])
     ]),
+
     category("Le Nostre Insalatone",[
+      product("","","",[])
+    ]),
+
+    category("La Pasticceria dello Chef",[
       product("","","",[])
     ])
   ]
 };
 
-let data;
-let editing=true;
-
 function clone(obj){
   return JSON.parse(JSON.stringify(obj));
 }
 
+let data;
+let editing=true;
+
 function loadData(){
   try{
     const saved=localStorage.getItem(STORAGE_KEY);
+
     if(saved){
       const parsed=JSON.parse(saved);
-      if(parsed && Array.isArray(parsed.categories)) return parsed;
+
+      if(parsed&&Array.isArray(parsed.categories)){
+        return parsed;
+      }
     }
   }catch(e){}
+
   return clone(originalModel);
 }
 
@@ -535,6 +540,7 @@ function escapeHTML(value){
 function renderHeader(){
   document.getElementById("menuTitle").textContent=data.title||"";
   document.getElementById("menuSubtitle").textContent=data.subtitle||"";
+
   document.getElementById("titleInput").value=data.title||"";
   document.getElementById("subtitleInput").value=data.subtitle||"";
 }
@@ -552,11 +558,16 @@ document.getElementById("subtitleInput").addEventListener("input",function(){
 });
 
 function renderLegend(){
-  document.getElementById("legendGrid").innerHTML=allergenData.map(a=>`
-    <div class="legend-item">
-      <b>${a[0]}</b> ${a[2]} ${escapeHTML(a[1])}
-    </div>
-  `).join("");
+  document.getElementById("legendGrid").innerHTML=
+    allergenData.map(a=>`
+      <div class="legend-item">
+        <b>${a[0]}</b> ${a[2]} ${escapeHTML(a[1])}
+      </div>
+    `).join("");
+}
+
+function isPizzaCategory(name){
+  return /pizze classiche|pizze speciali/i.test(name||"");
 }
 
 function render(){
@@ -577,14 +588,26 @@ function render(){
       </div>
 
       <div class="category-buttons editor">
-        <button class="small" onclick="addProduct(${ci})">＋ Aggiungi prodotto</button>
+        <button class="small" onclick="addProduct(${ci})">
+          ＋ Aggiungi prodotto
+        </button>
+
         ${isPizzaCategory(cat.name)?`
-          <button class="small" onclick="addPizza(${ci})">＋ Aggiungi Pizza</button>
+          <button class="small" onclick="addPizza(${ci})">
+            ＋ Aggiungi Pizza
+          </button>
         `:""}
-        <button class="small dark" onclick="renameCategory(${ci})">Rinomina sezione</button>
+
+        <button class="small dark" onclick="renameCategory(${ci})">
+          Rinomina sezione
+        </button>
+
         <button class="small dark" onclick="moveCategory(${ci},-1)">↑</button>
         <button class="small dark" onclick="moveCategory(${ci},1)">↓</button>
-        <button class="small danger" onclick="deleteCategory(${ci})">Elimina sezione</button>
+
+        <button class="small danger" onclick="deleteCategory(${ci})">
+          Elimina sezione
+        </button>
       </div>
     </section>
   `).join("");
@@ -594,10 +617,6 @@ function render(){
   });
 }
 
-function isPizzaCategory(name){
-  return /pizze classiche|pizze speciali/i.test(name||"");
-}
-
 function renderProduct(item,ci,ii){
   const selected=item.allergens||[];
 
@@ -605,12 +624,17 @@ function renderProduct(item,ci,ii){
     <article class="product">
       <div class="product-top">
         <div class="product-name">${escapeHTML(item.name)}</div>
+
         <div class="product-price">
-          ${item.price!==""&&item.price!=null?escapeHTML(item.price)+" €":""}
+          ${item.price!==""&&item.price!=null
+            ?escapeHTML(item.price)+" €"
+            :""}
         </div>
       </div>
 
-      <div class="product-ingredients">${escapeHTML(item.ingredients||"")}</div>
+      <div class="product-ingredients">
+        ${escapeHTML(item.ingredients||"")}
+      </div>
 
       ${selected.length?`
         <div class="product-allergens">
@@ -641,21 +665,30 @@ function renderProduct(item,ci,ii){
 
         <details class="allergen-editor">
           <summary>Seleziona allergeni (clicca per aprire)</summary>
+
           <div class="allergen-list">
             ${allergenData.map(a=>`
               <label class="allergen-option">
                 <input type="checkbox"
                   ${selected.includes(Number(a[0]))?"checked":""}
                   onchange="toggleAllergen(${ci},${ii},${a[0]},this.checked)">
-                <span>${a[0]} ${a[2]} ${escapeHTML(a[1])}</span>
+
+                <span>
+                  ${a[0]} ${a[2]} ${escapeHTML(a[1])}
+                </span>
               </label>
             `).join("")}
           </div>
         </details>
 
         <div class="product-buttons">
-          <button class="small dark" onclick="duplicateProduct(${ci},${ii})">Duplica</button>
-          <button class="small danger" onclick="deleteProduct(${ci},${ii})">Elimina</button>
+          <button class="small dark" onclick="duplicateProduct(${ci},${ii})">
+            Duplica
+          </button>
+
+          <button class="small danger" onclick="deleteProduct(${ci},${ii})">
+            Elimina
+          </button>
         </div>
       </div>
     </article>
@@ -714,6 +747,7 @@ function addPizza(ci){
   data.categories[ci].items.push(
     product("",pizzaBase,"",[])
   );
+
   saveData();
   render();
 }
@@ -749,7 +783,10 @@ function addCategory(){
 }
 
 function renameCategory(ci){
-  const name=prompt("Nuovo nome della sezione:",data.categories[ci].name);
+  const name=prompt(
+    "Nuovo nome della sezione:",
+    data.categories[ci].name
+  );
 
   if(!name||!name.trim())return;
 
@@ -831,7 +868,9 @@ function importBackup(event){
 }
 
 function resetMenu(){
-  if(!confirm("Ripristinare il modello iniziale? Le modifiche attuali saranno sostituite."))return;
+  if(!confirm(
+    "Ripristinare il modello iniziale? Le modifiche attuali saranno sostituite."
+  ))return;
 
   data=clone(originalModel);
   saveData();
